@@ -4,289 +4,304 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>EEG Dementias Model Lab</title>
-    <link rel="stylesheet" href="styles.css?v=quality-upgrade-4" />
+    <meta name="description" content="Whole-brain Jansen-Rit model lab: test how structural disintegration, E/I imbalance and inhibitory homeostasis shape EEG signatures of aging, Alzheimer's disease and bvFTD." />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <header class="topbar">
+    <a class="skip-link" href="#main">Skip to results</a>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><path d="M2 17h5l3-9 5 17 4-12 3 6h8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
         <div>
-          <p class="eyebrow">Modified Jansen-Rit network</p>
           <h1>EEG Dementias Model Lab</h1>
+          <p class="subtitle">Whole-brain Jansen-Rit model · disintegration · E/I balance · homeostasis</p>
         </div>
-        <div class="runbar" aria-label="Simulation controls">
-          <button class="text-button" id="pinBaselineButton" type="button">Pin baseline</button>
-          <button class="text-button" id="copyStateButton" type="button">Copy link</button>
-          <button class="text-button" id="exportStateButton" type="button">Export</button>
-          <button class="icon-button" id="importStateButton" type="button" title="Import JSON state" aria-label="Import JSON state">↥</button>
-          <input id="importStateFile" type="file" accept="application/json,.json" hidden />
-          <button class="icon-button" id="resetAllButton" type="button" title="Reset all" aria-label="Reset all">⌂</button>
-          <button class="icon-button" id="rerunButton" type="button" title="Rerun simulation" aria-label="Rerun simulation">↻</button>
-        </div>
-      </header>
-
-      <main class="workspace">
-        <aside class="control-panel" aria-label="Model parameters">
-          <section class="panel-section">
-            <h2>Preset</h2>
-            <div class="segmented" role="group" aria-label="Presets">
-              <button class="is-active" data-preset="balanced" type="button">Balanced</button>
-              <button data-preset="theta" type="button">Theta sync</button>
-              <button data-preset="alphaHub" type="button">Alpha hub</button>
-              <button data-preset="gammaLocal" type="button">Local gamma</button>
-              <button data-preset="fragmented" type="button">Fragmented mixed</button>
-              <button data-preset="overdrive" type="button">Overdrive</button>
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <h2>Network</h2>
-            <label class="slider-row" for="coupling">
-              <span class="label-with-info" data-tooltip="Long-range pyramidal-pyramidal coupling term K in the source equation. Higher K lets regions entrain each other more strongly.">Global coupling K <span class="info-tip" tabindex="0" aria-label="Long-range pyramidal-pyramidal coupling term K in the source equation. Higher K lets regions entrain each other more strongly.">i</span></span>
-              <output id="couplingValue"></output>
-            </label>
-            <input id="coupling" type="range" min="0" max="0.9" step="0.01" />
-
-            <label class="slider-row" for="integrity">
-              <span class="label-with-info" data-tooltip="Global scale applied to structural connectivity weights. Lower values approximate disconnection or damaged white-matter coupling.">Structural integrity <span class="info-tip" tabindex="0" aria-label="Global scale applied to structural connectivity weights. Lower values approximate disconnection or damaged white-matter coupling.">i</span></span>
-              <output id="integrityValue"></output>
-            </label>
-            <input id="integrity" type="range" min="0.25" max="1.15" step="0.01" />
-
-            <label class="slider-row" for="nodes">
-              <span class="label-with-info" data-tooltip="Reduced teaching network size. The original scripts use larger AAL or subject matrices; this browser model keeps fewer regions for fast interaction.">Regions <span class="info-tip" tabindex="0" aria-label="Reduced teaching network size. The original scripts use larger AAL or subject matrices; this browser model keeps fewer regions for fast interaction.">i</span></span>
-              <output id="nodesValue"></output>
-            </label>
-            <input id="nodes" type="range" min="4" max="14" step="1" />
-
-            <label class="field-row" for="topology">
-              <span class="label-with-info" data-tooltip="Structural matrix used in the long-range coupling term: reduced empirical SC, abstract graph motifs, or your custom edited network.">Network preset <span class="info-tip" tabindex="0" aria-label="Structural matrix used in the long-range coupling term: reduced empirical SC, abstract graph motifs, or your custom edited network.">i</span></span>
-              <select id="topology">
-                <option value="reduced-sc">Reduced SC</option>
-                <option value="small-world">Small-world</option>
-                <option value="modular">Modular</option>
-                <option value="hub">Hub</option>
-                <option value="split">Split modules</option>
-                <option value="random">Random sparse</option>
-                <option value="custom">Custom</option>
-              </select>
-            </label>
-
-            <label class="switch-row">
-              <span class="label-with-info" data-tooltip="When enabled, click two nodes in the structural network to toggle their edge. Use undo and redo to compare graph edits.">Edit edges <span class="info-tip" tabindex="0" aria-label="When enabled, click two nodes in the structural network to toggle their edge. Use undo and redo to compare graph edits.">i</span></span>
-              <input id="editNetwork" type="checkbox" />
-            </label>
-
-            <button class="secondary-button" id="resetNetworkButton" type="button">Reset network</button>
-            <div class="button-pair">
-              <button class="secondary-button" id="undoNetworkButton" type="button">Undo edge</button>
-              <button class="secondary-button" id="redoNetworkButton" type="button">Redo edge</button>
-            </div>
-          </section>
-
-          <section class="panel-section">
-            <h2>Local Masses</h2>
-            <label class="slider-row" for="drive">
-              <span class="label-with-info" data-tooltip="Basal input p to the pyramidal population. Increasing p pushes local masses toward higher firing before homeostatic inhibition responds.">Basal input p <span class="info-tip" tabindex="0" aria-label="Basal input p to the pyramidal population. Increasing p pushes local masses toward higher firing before homeostatic inhibition responds.">i</span></span>
-              <output id="driveValue"></output>
-            </label>
-            <input id="drive" type="range" min="170" max="300" step="1" />
-
-            <label class="slider-row" for="alpha">
-              <span class="label-with-info" data-tooltip="Mixture weight between slower alpha-like and faster gamma-like subpopulations. Higher values favor slower alpha structure.">Alpha fraction <span class="info-tip" tabindex="0" aria-label="Mixture weight between slower alpha-like and faster gamma-like subpopulations. Higher values favor slower alpha structure.">i</span></span>
-              <output id="alphaValue"></output>
-            </label>
-            <input id="alpha" type="range" min="0.05" max="0.95" step="0.01" />
-
-            <label class="slider-row" for="noise">
-              <span class="label-with-info" data-tooltip="Stochastic drive added to excitatory state derivatives. Noise can desynchronize regions or reveal fragile rhythmic regimes.">Noise σ <span class="info-tip" tabindex="0" aria-label="Stochastic drive added to excitatory state derivatives. Noise can desynchronize regions or reveal fragile rhythmic regimes.">i</span></span>
-              <output id="noiseValue"></output>
-            </label>
-            <input id="noise" type="range" min="0" max="1.8" step="0.01" />
-          </section>
-
-          <section class="panel-section">
-            <h2>Plasticity</h2>
-            <label class="switch-row">
-              <span class="label-with-info" data-tooltip="Enables C4 inhibitory gain adaptation toward target firing. This represents a simplified inhibitory homeostasis mechanism.">Inhibitory plasticity <span class="info-tip" tabindex="0" aria-label="Enables C4 inhibitory gain adaptation toward target firing. This represents a simplified inhibitory homeostasis mechanism.">i</span></span>
-              <input id="plasticity" type="checkbox" />
-            </label>
-
-            <label class="slider-row" for="target">
-              <span class="label-with-info" data-tooltip="Target pyramidal firing rate for inhibitory plasticity. C4 adapts to reduce the gap between modeled firing and this target.">Target firing rate <span class="info-tip" tabindex="0" aria-label="Target pyramidal firing rate for inhibitory plasticity. C4 adapts to reduce the gap between modeled firing and this target.">i</span></span>
-              <output id="targetValue"></output>
-            </label>
-            <input id="target" type="range" min="0.8" max="4.8" step="0.1" />
-
-            <label class="slider-row" for="tau">
-              <span class="label-with-info" data-tooltip="Plasticity time constant. Larger τ adapts inhibition more slowly, so firing can remain off target for longer.">Plasticity τ <span class="info-tip" tabindex="0" aria-label="Plasticity time constant. Larger tau adapts inhibition more slowly, so firing can remain off target for longer.">i</span></span>
-              <output id="tauValue"></output>
-            </label>
-            <input id="tau" type="range" min="0.4" max="8" step="0.1" />
-          </section>
-
-          <section class="panel-section">
-            <h2>Simulation</h2>
-            <label class="slider-row" for="duration">
-              <span class="label-with-info" data-tooltip="Seconds of post-burn-in signal used for plots and metrics. Longer runs stabilize estimates but take more time.">Duration <span class="info-tip" tabindex="0" aria-label="Seconds of post-burn-in signal used for plots and metrics. Longer runs stabilize estimates but take more time.">i</span></span>
-              <output id="durationValue"></output>
-            </label>
-            <input id="duration" type="range" min="3" max="12" step="1" />
-
-            <label class="slider-row" for="seed">
-              <span class="label-with-info" data-tooltip="Random seed controlling stochastic drive. Change it to test whether an effect is robust to noise realization.">Seed <span class="info-tip" tabindex="0" aria-label="Random seed controlling stochastic drive. Change it to test whether an effect is robust to noise realization.">i</span></span>
-              <output id="seedValue"></output>
-            </label>
-            <input id="seed" type="range" min="0" max="99" step="1" />
-          </section>
-
-          <section class="panel-section">
-            <h2>Guided Lessons</h2>
-            <label class="field-row" for="lessonSelect">
-              <span class="label-with-info" data-tooltip="Loads paired scenarios designed to isolate one concept, then compare the start and contrast states in the plots.">Lesson <span class="info-tip" tabindex="0" aria-label="Loads paired scenarios designed to isolate one concept, then compare the start and contrast states in the plots.">i</span></span>
-              <select id="lessonSelect">
-                <option value="coupling">Coupling</option>
-                <option value="plasticity">Plasticity</option>
-                <option value="network">Network damage</option>
-                <option value="rhythm">Rhythm shift</option>
-              </select>
-            </label>
-            <div class="button-pair">
-              <button class="secondary-button" id="lessonStartButton" type="button">Start</button>
-              <button class="secondary-button" id="lessonContrastButton" type="button">Contrast</button>
-            </div>
-            <p class="lesson-note" id="lessonNote"></p>
-          </section>
-
-          <section class="panel-section">
-            <h2>Learning Path (0 → 100)</h2>
-            <p class="lesson-note">Complete each mission in order. Use the target button if you want a guaranteed starting point, then adjust controls to see why it works.</p>
-            <ol class="learning-path" id="learningPath"></ol>
-            <p class="lesson-note" id="learningCoach"></p>
-            <button class="secondary-button tour-reset-button" id="resetLearningButton" type="button">Reset tour</button>
-          </section>
-
-          <section class="panel-section model-note">
-            <h2>Teaching Model</h2>
-            <p>Interactive approximation with real reduced structural connectivity, hidden burn-in, Welch-style spectrum, and full Jansen-Rit state variables.</p>
-          </section>
-        </aside>
-
-        <section class="main-stage" aria-label="Simulation output">
-          <div class="metrics-grid" aria-label="Summary metrics">
-            <div class="metric quality-metric">
-              <span>Run quality</span>
-              <strong id="qualityMetric">--</strong>
-              <small id="qualityDelta">model checks --</small>
-            </div>
-            <div class="metric">
-              <span>Dominant rhythm</span>
-              <strong id="dominantMetric">--</strong>
-              <small id="dominantDelta">vs balanced --</small>
-            </div>
-            <div class="metric">
-              <span>Mean FC</span>
-              <strong id="fcMetric">--</strong>
-              <small id="fcDelta">vs balanced --</small>
-            </div>
-            <div class="metric">
-              <span>Firing error</span>
-              <strong id="errorMetric">--</strong>
-              <small id="errorDelta">vs target --</small>
-            </div>
-            <div class="metric">
-              <span>Final inhibition</span>
-              <strong id="inhibitionMetric">--</strong>
-              <small id="inhibitionDelta">vs balanced --</small>
-            </div>
-            <div class="metric">
-              <span>Alpha envelope</span>
-              <strong id="alphaEnvelopeMetric">--</strong>
-              <small id="alphaEnvelopeDelta">slow CV --</small>
-            </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button role="tab" id="tab-simulate" aria-controls="view-simulate" aria-selected="true" data-tab="simulate">Simulate</button>
+        <button role="tab" id="tab-compare" aria-controls="view-compare" aria-selected="false" data-tab="compare">Compare</button>
+        <button role="tab" id="tab-sweep" aria-controls="view-sweep" aria-selected="false" data-tab="sweep">Sweep</button>
+        <button role="tab" id="tab-fit" aria-controls="view-fit" aria-selected="false" data-tab="fit">Fit data</button>
+        <button role="tab" id="tab-guide" aria-controls="view-guide" aria-selected="false" data-tab="guide">Guide</button>
+      </nav>
+      <div class="top-actions">
+        <span class="status" id="status" role="status" aria-live="polite">Ready</span>
+        <button class="btn" id="shareButton" type="button" title="Copy a link that restores these settings">Share</button>
+        <div class="menu">
+          <button class="btn" id="exportButton" type="button" aria-haspopup="true" aria-expanded="false">Export ▾</button>
+          <div class="menu-list" id="exportMenu" role="menu" hidden>
+            <button role="menuitem" data-export="summary">Biomarkers (CSV)</button>
+            <button role="menuitem" data-export="psd">Power spectrum (CSV)</button>
+            <button role="menuitem" data-export="fc">FC matrix, current band (CSV)</button>
+            <button role="menuitem" data-export="eeg">Simulated source EEG (CSV)</button>
+            <button role="menuitem" data-export="json">Full run (JSON)</button>
+            <button role="menuitem" data-export="params">Parameters (JSON)</button>
           </div>
+        </div>
+        <button class="btn icon" id="themeButton" type="button" title="Toggle light/dark theme" aria-label="Toggle light/dark theme"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg></button>
+      </div>
+    </header>
 
-          <div class="view-grid">
-            <article class="view trace-view">
-              <div class="view-heading">
-                <h2>EEG-like activity</h2>
-                <span id="statusText">Ready</span>
-              </div>
-              <canvas id="traceCanvas" width="980" height="360" aria-label="EEG traces"></canvas>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Model parameters">
+        <section class="side-section">
+          <div class="side-head">
+            <h2>Scenario</h2>
+            <label class="toggle small"><input type="checkbox" id="autoRun" checked /> Auto-run</label>
+          </div>
+          <div class="scenario-list" id="scenarioList" role="radiogroup" aria-label="Scenarios"></div>
+          <p class="scenario-summary" id="scenarioSummary"></p>
+          <button class="btn primary block" id="runButton" type="button">Run simulation</button>
+        </section>
+        <div id="paramGroups"></div>
+        <section class="side-section">
+          <h2>Connectome</h2>
+          <p class="hint" id="connectomeInfo">Default 24-region synthetic connectome (anatomically informed; not patient data).</p>
+          <div class="btn-row">
+            <label class="btn file-btn">Load SC matrix (CSV)<input type="file" id="scFile" accept=".csv,.tsv,.txt" hidden /></label>
+            <button class="btn" id="scReset" type="button">Default</button>
+          </div>
+        </section>
+      </aside>
+
+      <main id="main" class="main">
+        <!-- ============================== SIMULATE ============================== -->
+        <section class="view" id="view-simulate" role="tabpanel" aria-labelledby="tab-simulate">
+          <div class="kpis" id="kpis" aria-label="Headline biomarkers"></div>
+          <div class="notes" id="interpretation" aria-live="polite"></div>
+          <div class="grid">
+            <article class="card span-7">
+              <header class="card-head">
+                <div><h3>Power spectrum</h3><p class="card-sub">Mean of regional Welch PSDs (4 s Hann windows)</p></div>
+                <div class="legend" id="psdLegend"></div>
+              </header>
+              <canvas id="psdChart" class="chart h-300" aria-label="Power spectrum chart"></canvas>
             </article>
-
-            <article class="view spectrum-view">
-              <div class="view-heading">
-                <h2>Power spectrum</h2>
-                <span id="spectrumMetric">0.5-45 Hz</span>
-              </div>
-              <canvas id="spectrumCanvas" width="560" height="340" aria-label="Power spectrum"></canvas>
+            <article class="card span-5">
+              <header class="card-head">
+                <div><h3>Relative band power</h3><p class="card-sub">Share of 1–45 Hz power</p></div>
+                <div class="legend" id="bandLegend"></div>
+              </header>
+              <canvas id="bandChart" class="chart h-300" aria-label="Band power chart"></canvas>
             </article>
-
-            <article class="view network-view">
-              <div class="view-heading">
-                <h2>Structural network</h2>
-                <span id="networkMetric">--</span>
-              </div>
-              <canvas id="networkCanvas" width="560" height="340" aria-label="Structural network"></canvas>
+            <article class="card span-5">
+              <header class="card-head">
+                <div><h3>Brain map</h3><p class="card-sub" id="brainSub">Axial view · rings = regional vulnerability</p></div>
+                <select id="brainMetric" aria-label="Brain map metric"></select>
+              </header>
+              <canvas id="brainChart" class="chart h-380" aria-label="Brain map"></canvas>
             </article>
-
-            <article class="view fc-view">
-              <div class="view-heading">
-                <h2>Functional connectivity</h2>
-                <select id="fcBand" aria-label="Functional connectivity band">
-                  <option value="broadband">Broadband</option>
-                  <option value="delta">Delta</option>
-                  <option value="theta">Theta</option>
-                  <option value="alpha">Alpha</option>
-                  <option value="beta">Beta</option>
-                  <option value="gamma">Gamma</option>
-                </select>
-              </div>
-              <canvas id="fcCanvas" width="360" height="340" aria-label="Functional connectivity matrix"></canvas>
+            <article class="card span-7">
+              <header class="card-head">
+                <div><h3 id="matrixTitle">Functional connectivity</h3><p class="card-sub" id="matrixSub"></p></div>
+                <div class="inline-controls">
+                  <select id="matrixKind" aria-label="Matrix type">
+                    <option value="fc">Static FC</option>
+                    <option value="mc">Metaconnectivity</option>
+                    <option value="fcd">FC dynamics (FCD)</option>
+                    <option value="sc">Structural (effective SC)</option>
+                  </select>
+                  <select id="matrixBand" aria-label="Frequency band"></select>
+                </div>
+              </header>
+              <canvas id="matrixChart" class="chart h-380" aria-label="Connectivity matrix"></canvas>
             </article>
-
-            <article class="view homeostasis-view">
-              <div class="view-heading">
-                <h2>Homeostasis</h2>
-                <span>Firing + C4</span>
-              </div>
-              <canvas id="homeostasisCanvas" width="560" height="270" aria-label="Firing rate and inhibition over time"></canvas>
+            <article class="card span-8">
+              <header class="card-head">
+                <div><h3>Simulated source EEG</h3><p class="card-sub">Pyramidal PSP per region · orange = vulnerable region</p></div>
+                <div class="inline-controls">
+                  <label class="mini">Start <input type="range" id="traceStart" min="0" max="50" step="1" value="0" /></label>
+                  <select id="traceWindow" aria-label="Trace window"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option></select>
+                </div>
+              </header>
+              <canvas id="traceChart" class="chart h-460" aria-label="EEG traces"></canvas>
             </article>
-
-            <article class="view bands-view">
-              <div class="view-heading">
-                <h2>Band power</h2>
-                <span>Relative share</span>
-              </div>
-              <canvas id="bandsCanvas" width="560" height="270" aria-label="Band power"></canvas>
-            </article>
-
-            <article class="view model-view">
-              <div class="view-heading">
-                <h2>Local circuit</h2>
-                <span>Alpha + gamma masses</span>
-              </div>
-              <canvas id="modelCanvas" width="560" height="270" aria-label="Jansen-Rit circuit"></canvas>
-            </article>
-
-            <article class="view insight-view">
-              <div class="view-heading">
-                <h2>Model response</h2>
-                <span id="baselineMetric">Balanced baseline</span>
-              </div>
-              <div class="insights" aria-label="Model response notes">
-                <p id="rhythmInsight"></p>
-                <p id="couplingInsight"></p>
-                <p id="plasticityInsight"></p>
-              </div>
-              <div class="inspector" id="inspectorText" aria-label="Selected plot explanation">Select a plot, band, node, or FC cell to inspect it.</div>
-              <div class="warnings" id="warningList" aria-label="Run warnings"></div>
+            <article class="card span-4">
+              <header class="card-head"><div><h3>Homeostasis</h3><p class="card-sub">Burn-in shaded · mean over regions</p></div></header>
+              <p class="mini-title">Pyramidal firing (Hz) vs target ρ</p>
+              <canvas id="firingChart" class="chart h-180" aria-label="Firing rate over time"></canvas>
+              <p class="mini-title">Feedback inhibition C4</p>
+              <canvas id="c4Chart" class="chart h-180" aria-label="C4 over time"></canvas>
             </article>
           </div>
         </section>
+
+        <!-- ============================== COMPARE ============================== -->
+        <section class="view" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+          <div class="card controls-card">
+            <div class="form-row">
+              <label>Reference <select id="cmpRef"></select></label>
+              <label>Condition <select id="cmpCond"></select></label>
+              <label>Seeds <select id="cmpSeeds"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+              <button class="btn primary" id="cmpRun" type="button">Run comparison</button>
+              <span class="hint" id="cmpProgress"></span>
+            </div>
+            <p class="hint">Both arms use the same duration, analysis settings and noise seeds, so differences reflect mechanisms rather than noise. Condition “Current settings” uses the sidebar.</p>
+          </div>
+          <div id="cmpEmpty" class="empty">Choose a reference and a condition, then run the comparison.</div>
+          <div id="cmpResults" hidden>
+            <div class="notes" id="cmpMechanism"></div>
+            <div class="grid">
+              <article class="card span-7">
+                <header class="card-head"><div><h3>Power spectrum</h3><p class="card-sub">Mean across seeds</p></div><div class="legend" id="cmpPsdLegend"></div></header>
+                <canvas id="cmpPsd" class="chart h-300"></canvas>
+              </article>
+              <article class="card span-5">
+                <header class="card-head"><div><h3>Relative band power</h3></div><div class="legend" id="cmpBandLegend"></div></header>
+                <canvas id="cmpBands" class="chart h-300"></canvas>
+              </article>
+              <article class="card span-12">
+                <header class="card-head"><div><h3>Biomarkers</h3><p class="card-sub">Mean ± SD across seeds · verdicts compare the model change with published EEG findings</p></div></header>
+                <div class="table-wrap"><table class="data-table" id="cmpTable"></table></div>
+              </article>
+              <article class="card span-6">
+                <header class="card-head"><div><h3>Regional change</h3><p class="card-sub">Condition − reference</p></div><select id="cmpBrainMetric"></select></header>
+                <canvas id="cmpBrain" class="chart h-380"></canvas>
+              </article>
+              <article class="card span-6">
+                <header class="card-head"><div><h3>FC change</h3><p class="card-sub">Condition − reference (blue = loss)</p></div><select id="cmpFcBand"></select></header>
+                <canvas id="cmpFc" class="chart h-380"></canvas>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== SWEEP ============================== -->
+        <section class="view" id="view-sweep" role="tabpanel" aria-labelledby="tab-sweep" hidden>
+          <div class="card controls-card">
+            <div class="form-grid">
+              <fieldset><legend>X axis</legend>
+                <select id="swX"></select>
+                <label>from <input type="number" id="swXmin" step="any" /></label>
+                <label>to <input type="number" id="swXmax" step="any" /></label>
+              </fieldset>
+              <fieldset><legend>Y axis</legend>
+                <select id="swY"></select>
+                <label>from <input type="number" id="swYmin" step="any" /></label>
+                <label>to <input type="number" id="swYmax" step="any" /></label>
+              </fieldset>
+              <fieldset><legend>Run</legend>
+                <label>Grid <select id="swRes"><option value="5">5 × 5</option><option value="7" selected>7 × 7</option><option value="9">9 × 9</option><option value="12">12 × 12</option></select></label>
+                <label>Seconds <input type="number" id="swDur" value="20" min="10" max="120" step="5" /></label>
+                <label class="toggle"><input type="checkbox" id="swMc" /> Metaconnectivity</label>
+              </fieldset>
+            </div>
+            <div class="form-row">
+              <label>Colour by <select id="swMetric"></select></label>
+              <button class="btn primary" id="swRun" type="button">Run sweep</button>
+              <button class="btn" id="swCancel" type="button" disabled>Cancel</button>
+              <div class="progress" aria-hidden="true"><div class="bar" id="swBar"></div></div>
+              <span class="hint" id="swProgress"></span>
+            </div>
+            <p class="hint">Other parameters come from the sidebar. Click a cell to load it into the simulator.</p>
+          </div>
+          <div class="grid">
+            <article class="card span-12">
+              <header class="card-head"><div><h3 id="swTitle">Parameter map</h3><p class="card-sub" id="swSub">Run a sweep to map the regime landscape.</p></div><button class="btn" id="swExport" type="button" disabled>CSV</button></header>
+              <canvas id="swChart" class="chart h-520" aria-label="Sweep heatmap"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== FIT ============================== -->
+        <section class="view" id="view-fit" role="tabpanel" aria-labelledby="tab-fit" hidden>
+          <div class="grid">
+            <article class="card span-5">
+              <header class="card-head"><div><h3>1 · Load data</h3><p class="card-sub">Your file is processed locally in the browser and never uploaded.</p></div></header>
+              <div class="stack">
+                <label class="btn file-btn block">Power spectrum CSV (freq, power…)<input type="file" id="fitPsdFile" accept=".csv,.tsv,.txt" hidden /></label>
+                <div class="form-row">
+                  <label class="btn file-btn">EEG time series CSV<input type="file" id="fitTsFile" accept=".csv,.tsv,.txt" hidden /></label>
+                  <label>fs (Hz) <input type="number" id="fitFs" placeholder="auto" min="1" step="any" /></label>
+                </div>
+                <button class="btn block" id="fitDemo" type="button">Generate a demo “patient” (hidden parameters)</button>
+                <p class="hint">PSD: column 1 = frequency (Hz), other columns = linear power (averaged). Time series: columns = channels/sources, optional first <code>time</code> column (s). Source-space signals are preferable to scalp channels.</p>
+                <div id="fitDataInfo" class="data-info"></div>
+              </div>
+            </article>
+            <article class="card span-7">
+              <header class="card-head"><div><h3>Data vs model spectrum</h3></div><div class="legend" id="fitLegend"></div></header>
+              <canvas id="fitPsd" class="chart h-300"></canvas>
+            </article>
+            <article class="card span-5">
+              <header class="card-head"><div><h3>2 · Fit parameters</h3><p class="card-sub">Cross-entropy search over log relative PSD, 2–40 Hz</p></div></header>
+              <div class="checks" id="fitKeys"></div>
+              <div class="form-row">
+                <label>Population <select id="fitPop"><option>12</option><option selected>16</option><option>24</option></select></label>
+                <label>Generations <select id="fitGen"><option>4</option><option selected>6</option><option>10</option></select></label>
+                <label>Seconds <input type="number" id="fitDur" value="20" min="10" max="60" step="5" /></label>
+              </div>
+              <div class="form-row">
+                <button class="btn primary" id="fitRun" type="button" disabled>Fit model</button>
+                <button class="btn" id="fitCancel" type="button" disabled>Cancel</button>
+                <div class="progress" aria-hidden="true"><div class="bar" id="fitBar"></div></div>
+              </div>
+              <p class="hint" id="fitProgress">Load data first. The search starts from the sidebar settings; parameters not selected stay fixed.</p>
+            </article>
+            <article class="card span-7">
+              <header class="card-head"><div><h3>Fit result</h3><p class="card-sub" id="fitSub">—</p></div><button class="btn" id="fitApply" type="button" disabled>Apply to sidebar</button></header>
+              <div class="table-wrap"><table class="data-table" id="fitTable"></table></div>
+              <div class="card-head"><p class="mini-title">Loss per generation</p><div class="legend" id="fitLossLegend"></div></div>
+              <canvas id="fitLoss" class="chart h-160"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== GUIDE ============================== -->
+        <section class="view guide" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+          <article class="card prose">
+            <h2>What this lab is for</h2>
+            <p>Dementias change the EEG in characteristic ways: in Alzheimer's disease the dominant rhythm slows, power shifts from alpha/beta to delta/theta and long-range alpha coupling weakens; in behavioural-variant frontotemporal dementia (bvFTD) the EEG is often less abnormal. Generative whole-brain models ask <em>which biological mechanisms could produce these signatures</em>. This lab lets you test that question interactively with a multi-frequency Jansen-Rit network modelled on the approach of <a href="https://doi.org/10.1002/alz.13788" target="_blank" rel="noopener">Coronel-Oliveros et al. (2024)</a> and <a href="https://doi.org/10.1038/s44220-025-00502-7" target="_blank" rel="noopener">Coronel-Oliveros, Moguilner et al. (2025)</a>, whose original research code lives at <a href="https://github.com/carlosmig/EEG-Dementias" target="_blank" rel="noopener">carlosmig/EEG-Dementias</a>.</p>
+            <ul>
+              <li><b>Simulate</b> one parameter set and read its spectrum, regional slowing, connectivity, metaconnectivity and homeostasis.</li>
+              <li><b>Compare</b> two conditions over several noise seeds and check each change against published EEG findings.</li>
+              <li><b>Sweep</b> two parameters to see where regimes change abruptly (bifurcations) and which biomarkers are sensitive to which mechanism.</li>
+              <li><b>Fit data</b>: load an empirical spectrum or EEG recording and search for mechanism parameters that reproduce it.</li>
+            </ul>
+
+            <h2>The model</h2>
+            <p>Each of the 24 regions contains two Jansen-Rit cortical columns that share one pyramidal output: a slow column (rate constants 120/60 s⁻¹, alpha-generating) and a fast column (660/330 s⁻¹, gamma-generating), mixed by the <i>slow-column weight</i>. Regions excite each other through the structural connectome, scaled by the global coupling <i>K</i>. Input noise drives fluctuations. Equations are integrated with Euler–Maruyama at Δt = 0.5 ms (checked against 0.1 ms) and sampled at 250 Hz after an 8 s burn-in.</p>
+            <p><b>Inhibitory synaptic plasticity.</b> Feedback inhibition onto pyramidal cells, C4, follows <code>dC4/dt = S(C3·x₀)·(r − ρ)/τ</code>, so inhibition rises when pyramidal firing <i>r</i> exceeds the target ρ and relaxes when it falls below. During burn-in τ is annealed from 20 ms to the chosen value so recordings start near equilibrium. In strongly oscillating regimes the rule (which weights the error by interneuron activity) can settle below ρ; the Firing − target readout shows this.</p>
+
+            <h2>Mechanisms you can manipulate</h2>
+            <dl>
+              <dt>Structural disintegration</dt>
+              <dd><i>Global integrity</i> multiplies every edge. <i>Regional disintegration</i> scales edge i–j by (1 − s·vᵢ)(1 − s·vⱼ), where v is a vulnerability map: temporo-parietal/posterior-medial for the Alzheimer-like pattern, fronto-insular/anterior-temporal for bvFTD, or your own (choose “Custom” and click regions on the brain map).</dd>
+              <dt>E/I balance (excitability)</dt>
+              <dd>Implemented through the plasticity set point ρ: homeostatic inhibition enforces it, so lower ρ = hypoexcitability, higher ρ = hyperexcitability. <i>Regional Δρ</i> concentrates the shift in vulnerable regions. This is the lab's operationalisation; the source studies fit local E/I parameters and describe dementia as hypoexcitable and aging as hyperexcitable.</dd>
+              <dt>Homeostasis</dt>
+              <dd>Switch inhibitory plasticity off, or slow it with τ, to see what happens when inhibition cannot compensate.</dd>
+            </dl>
+
+            <h2>Biomarkers</h2>
+            <dl>
+              <dt>Peak frequency &amp; centroid</dt><dd>Dominant peak in 4–14 Hz (parabolic interpolation) and power-weighted mean frequency in the same range.</dd>
+              <dt>Slowing ratio</dt><dd>(δ + θ) / (α + β) from relative band power (δ 1–4, θ 4–8, α 8–13, β 13–30, γ 30–45 Hz).</dd>
+              <dt>Functional connectivity</dt><dd>Band-limited (FFT band-pass, analytic signal) amplitude-envelope correlation by default; band-signal correlation and phase-locking value are also available.</dd>
+              <dt>Metaconnectivity &amp; viscosity</dt><dd>FC is recomputed in sliding windows; each edge's FC time course is correlated with every other edge's, giving the metaconnectivity matrix. Viscosity is the absolute sum of negative metaconnectivity (Coronel-Oliveros et al., 2024), shown here normalised by the number of edge pairs. Because finite windows create chance correlations, the lab also reports a <b>viscosity ratio</b> against a circular-shift surrogate: ≈ 1 means edge dynamics are no more coordinated than chance; &lt; 1 means organised co-fluctuation. Compare viscosity only across runs with identical duration and window settings.</dd>
+            </dl>
+
+            <h2>What the calibrated scenarios show</h2>
+            <p>With four seeds × 60 s, the Alzheimer-like scenario slows the dominant rhythm (≈10.6 → 8.1 Hz), triples the slowing ratio, raises theta, lowers alpha and cuts alpha FC by ~90%, all consistent with the clinical literature. bvFTD-like slowing is milder, as reported clinically. Hypoexcitability alone produces strong theta slowing; disintegration alone decouples regions but <em>speeds</em> the rhythm, because homeostatic inhibition relaxes when network input falls. Two results do <b>not</b> match empirical findings and are worth discussing: the hyperexcitable “aging” mechanism raises rather than lowers peak frequency, and beta-band viscosity barely changes (alpha viscosity rises towards the chance level instead). See <code>docs/calibration.md</code> for the full table.</p>
+
+            <h2>Limits — read before drawing conclusions</h2>
+            <ul>
+              <li>The connectome is a synthetic 24-region scaffold built from the exponential distance rule, homotopic links and major tracts. Load a real matrix for research use.</li>
+              <li>Scenario parameters are hand-calibrated illustrations, not fits to patient groups. Many parameter combinations can produce similar spectra (identifiability): treat fitted values as hypotheses. For example, global coupling and global SC integrity enter the model only as a product, so a spectrum constrains K × integrity but not each separately.</li>
+              <li>Signals are source-level population PSPs: there is no forward model, volume conduction, 1/f aperiodic background or artefacts.</li>
+              <li>This is a research and teaching tool. It must not be used for diagnosis.</li>
+            </ul>
+
+            <h2>References</h2>
+            <ol class="refs" id="refList"></ol>
+          </article>
+        </section>
       </main>
     </div>
-
-    <script src="app.js?v=quality-upgrade-4"></script>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="noscript">This lab needs JavaScript (ES modules and Web Workers).</p></noscript>
+    <script type="module" src="src/app.js"></script>
   </body>
 </html>
